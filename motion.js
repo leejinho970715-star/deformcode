@@ -77,6 +77,24 @@
       const children = block.matches(".process-layout") ? block.children : block;
       popIn(children, block);
     }
+    const essay = document.querySelector("main.essay");
+    if (essay) {
+      essay.querySelectorAll("h2").forEach(heading => typeTitle(heading));
+      essay.querySelectorAll(".lead p, .lead h3, .identity .button, .reference-actions, figcaption, .endnote .button, section > span, .inside-note > span").forEach(block => {
+        if (block.tagName === "SPAN") block.style.display = "inline-block";
+        popIn(block, block);
+      });
+      essay.querySelectorAll("figure img, figure svg").forEach(visual => {
+        gsap.fromTo(visual, {
+          clipPath: "polygon(0 0, 8% 0, 0 100%, 0 100%)", opacity: .35
+        }, {
+          clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 100%)", opacity: 1,
+          duration: .95, ease: "power3.out", clearProps: "clipPath,opacity",
+          scrollTrigger: { trigger: visual, start: "top 91%", once: true }
+        });
+      });
+    }
+
     const products = document.querySelector(".products");
     if (products && products.children.length) popIn(products.children, products);
 
