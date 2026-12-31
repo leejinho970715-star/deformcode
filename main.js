@@ -98,6 +98,7 @@ function updateBag(key, quantity) {
 }
 
 function showLook(direction) {
+  window.labMetrics?.theme('lookbook');
   look = (look + direction + looks.length) % looks.length;
   const request = ++lookRequest;
   const entry = looks[look];
