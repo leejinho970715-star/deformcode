@@ -65,6 +65,10 @@ a{border-block:1px solid #121212;background:white}
 @container(max-width:500px){.origin a{width:100%}}
 </style><section aria-label="무신사 코디 추천"><header><strong>STYLE STUDY　—　MUSINSA</strong><select aria-label="추천 테마">${themes.map(([key,title])=>'<option>'+key+' · '+title+'</option>').join('')}</select></header><div class="origin"><span>무신사 입점 브랜드 추천 · 외부 상품</span><a href="#shop">DEFORM CODE 자체 컬렉션 →</a></div><div aria-live="polite"><h2></h2><p></p></div><div class="tools"><div class="options" role="group" aria-label="스타일 기준">${['테마 중심','단정하게','활동적으로'].map(x=>'<button type="button">'+x+'</button>').join('')}</div><button class="remix" type="button">다른 코디</button></div><div class="grid" aria-live="polite"></div><div class="row"><small>상품 사진을 참고해 AI로 재현한 예시입니다. 추천 상품은 무신사에서 새 탭으로 열립니다. 실제 디자인과 재고는 상세 페이지에서 확인하세요.</small><a class="musinsa" href="https://www.musinsa.com/" target="_blank" rel="noopener noreferrer">무신사 바로가기 ↗</a></div></section>`
  const get=s=>root.querySelector(s)
+ const unavailable=new Set()
+ const status=document.createElement('div')
+ status.setAttribute('aria-live','polite')
+ get('.grid').after(status)
  function draw(){
  const [key,title,note,...slots]=themes[theme]
  get('select').selectedIndex=theme
@@ -78,7 +82,25 @@ a{border-block:1px solid #121212;background:white}
  const position=(id%4)*100/3+'% '+Math.floor(id%16/4)*100/3+'%'
  return `<a href="https://www.musinsa.com/products/${sku}" target="_blank" rel="noopener noreferrer"><div class="photo"><i aria-hidden="true" style="background-image:url('${sheet}');background-position:${position}"></i><small>AI 재현 예시</small></div><div class="info"><small>${['TOP','BOTTOM','SHOES'][i]}  /  ${brand}</small><b>${name}</b><em>무신사에서 보기</em></div></a>`
  }).join('')
-  window.labMetrics?.watch(get('.grid'))
+  status.replaceChildren()
+ get('.grid').querySelectorAll('a').forEach((link,i)=>{
+  const id=selected[i],disabled=unavailable.has(id)
+  if(disabled){
+    link.removeAttribute('href');link.setAttribute('aria-disabled','true')
+    link.style.opacity='.55';link.querySelector('em').textContent='품절 표시됨'
+  }
+  const button=document.createElement('button')
+  button.textContent=['상의','하의','신발'][i]+(disabled?' 품절 해제':' 품절 표시')
+  button.onclick=()=>{if(disabled)unavailable.delete(id);else unavailable.add(id);draw()}
+  status.append(button)
+ })
+ if(selected.some(id=>unavailable.has(id))){
+  const alternative=document.createElement('button')
+  alternative.textContent='같은 테마의 다른 룩 보기'
+  alternative.onclick=()=>{variant=(variant+1)%3;draw()}
+  status.append(alternative)
+ }
+ window.labMetrics?.watch(get('.grid'))
  }
  get('select').onchange=e=>{window.labMetrics?.theme('filter');theme=e.target.selectedIndex;variant=0;draw()}
  root.querySelectorAll('.tools button').forEach((b,i)=>b.onclick=()=>{window.labMetrics?.theme('occasion');occasion=i;variant=0;draw()})
